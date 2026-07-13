@@ -1,17 +1,125 @@
-import { Button, VerticalBox } from "std-widgets.slint";
+import { LineEdit, Button, VerticalBox, HorizontalBox, ListView } from "std-widgets.slint";
 
-export component AppWindow inherits Window {
-    in-out property <int> counter: 42;
-    callback request-increase-value();
+export struct FilaAlumno {
+    nombre: string,
+    notas: [string],
+    promedio: string,
+    desviacion: string,
+}
+export component MainWindow inherits Window {
+    // width: 1200px;
+    height: 700px;
+    title: "Calculadora de Desviación Media";
+
+    in-out property <string> nombre-alumno;
+    in-out property <string> resultado;
+    in-out property <[FilaAlumno]> alumnos;
+    
+    callback nota-editada(int, int, string);
+    callback agregar-alumno();
+    callback eliminar-alumno();
+    callback calcular();
+
     VerticalBox {
+        spacing: 10px;
+        padding: 20px;
+
         Text {
-            text: "Counter: \{root.counter}";
+            text: "Calculadora de Desviación Media de Promedios";
+            font-size: 24px;
+            horizontal-alignment: center;
         }
 
-        Button {
-            text: "Increase value";
-            clicked => {
-                root.request-increase-value();
+        HorizontalBox {
+            spacing: 10px;
+
+            LineEdit {
+                width: 70%;
+                placeholder-text: "Nombre del alumno";
+                text <=> nombre-alumno;
+            }
+
+            Button {
+                text: "Agregar alumno";
+                clicked => {
+                    root.agregar-alumno();
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: #aaaaaa;
+        }
+
+        VerticalBox {
+            height: 350px;
+            
+            HorizontalBox {
+                padding: 5px;
+                Text { text: "Nombre"; width: 120px; }
+                for i in 11: Text { text: "N" + (i + 1); width: 80px; horizontal-alignment: center; }
+                Text { text: "Promedio"; width: 80px; horizontal-alignment: center; }
+                Text { text: "Desv. Media"; width: 100px; horizontal-alignment: center; }
+            }
+
+            ListView {
+                for alumno[index_alumno] in root.alumnos : HorizontalBox {
+                    padding: 2px;
+                    
+                    Text { text: alumno.nombre; width: 120px; vertical-alignment: center; }
+                    
+                    for nota[index_nota] in alumno.notas : LineEdit {
+                        text: nota;
+                        width: 80px;
+                        horizontal-alignment: center;
+                        input-type: decimal;
+                        accepted(texto) => {
+                            self.clear-focus();
+                            root.nota-editada(index_alumno, index_nota, texto);
+                        }
+                    }
+
+                    Text { text: alumno.promedio; width: 80px; horizontal-alignment: center; vertical-alignment: center; }
+                    Text { text: alumno.desviacion; width: 100px; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+        }
+
+        HorizontalBox {
+            spacing: 10px;
+
+            Button {
+                text: "Eliminar seleccionado";
+                clicked => {
+                    root.eliminar-alumno();
+                }
+            }
+
+            Button {
+                text: "Calcular";
+                clicked => {
+                    root.calcular();
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: #aaaaaa;
+        }
+
+        VerticalBox {
+            spacing: 5px;
+
+            Text {
+                text: "Resultados";
+                font-size: 18px;
+            }
+
+            Text {
+                text: resultado;
+                wrap: word-wrap;
             }
         }
     }
